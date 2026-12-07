@@ -332,7 +332,7 @@
                             android:id="@+id/rbEwallet"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="E-Wallet"
+                            android:text="QRIS (scan QR)"
                             android:textColor="@color/text_primary" />
 
                         <RadioButton

@@ -19,6 +19,10 @@ import com.example.aaa_magnumbread.databinding.ItemTimelineBinding
 import com.example.aaa_magnumbread.notifikasi.NotificationHelper
 import com.example.aaa_magnumbread.util.DateUtil
 import com.example.aaa_magnumbread.util.HargaUtil
+import com.example.aaa_magnumbread.util.QrDialog
+import com.example.aaa_magnumbread.util.QrUtil
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.launch
 
 /**
@@ -30,6 +34,12 @@ class TrackingActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityTrackingBinding
     private var pesananId = -1L
+    private var pesananSekarang: PesananModel? = null
+
+    // Hasil scan QR dari kamera (peran Kurir)
+    private val scanLauncher = registerForActivityResult(ScanContract()) { result ->
+        prosesScan(result.contents)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,6 +83,7 @@ class TrackingActivity : AppCompatActivity() {
     }
 
     private fun tampilkan(p: PesananModel) {
+        pesananSekarang = p
         val belumBayar = p.status == StatusPesanan.MENUNGGU
 
         binding.tvKode.text = p.kode
@@ -123,10 +134,39 @@ class TrackingActivity : AppCompatActivity() {
 
     private fun aturTombol(p: PesananModel) {
         val berikutnya = StatusPesanan.berikutnya(p.status)
+        val belumBayar = p.status == StatusPesanan.MENUNGGU
+
+        // QR hanya relevan setelah pesanan dibayar
+        binding.btnQr.visibility = if (belumBayar) View.GONE else View.VISIBLE
+        binding.btnScan.visibility = if (belumBayar || berikutnya == null) View.GONE else View.VISIBLE
         binding.tvCatatanDemo.visibility = View.GONE
 
+        // QR identitas pesanan (ditunjukkan ke kurir)
+        binding.btnQr.setOnClickListener {
+            QrDialog.show(
+                context = this,
+                judul = "QR Pesanan ${p.kode}",
+                payload = QrUtil.payloadPesanan(p.kode),
+                keterangan = "Tunjukkan QR ini ke kurir saat penjemputan atau pengantaran."
+            )
+        }
+
+        // Scan QR oleh kurir -> status maju
+        if (berikutnya != null) {
+            binding.btnScan.text = "Scan QR Pesanan (Kurir): lanjut ke \"$berikutnya\""
+            binding.btnScan.setOnClickListener {
+                val opsi = ScanOptions()
+                    .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+                    .setPrompt("Scan QR pesanan ${p.kode}")
+                    .setBeepEnabled(true)
+                    .setOrientationLocked(false)
+                scanLauncher.launch(opsi)
+            }
+        }
+
+        // Tombol utama / cadangan
         when {
-            p.status == StatusPesanan.MENUNGGU -> {
+            belumBayar -> {
                 binding.btnAksi.visibility = View.VISIBLE
                 binding.btnAksi.text = "Bayar Sekarang"
                 binding.btnAksi.setOnClickListener {
@@ -135,11 +175,24 @@ class TrackingActivity : AppCompatActivity() {
             }
             berikutnya != null -> {
                 binding.btnAksi.visibility = View.VISIBLE
-                binding.btnAksi.text = "Simulasi: lanjut ke \"$berikutnya\""
+                binding.btnAksi.text = "Simulasi tanpa scan: lanjut ke \"$berikutnya\""
                 binding.tvCatatanDemo.visibility = View.VISIBLE
                 binding.btnAksi.setOnClickListener { ubahStatus(p, berikutnya) }
             }
             else -> binding.btnAksi.visibility = View.GONE
+        }
+    }
+
+    // ===== Hasil scan: cocokkan dengan pesanan ini, lalu majukan status =====
+    private fun prosesScan(isi: String?) {
+        val p = pesananSekarang ?: return
+        val berikutnya = StatusPesanan.berikutnya(p.status)
+
+        when {
+            isi == null -> toast("Scan dibatalkan")
+            isi != QrUtil.payloadPesanan(p.kode) -> toast("QR tidak cocok dengan pesanan ${p.kode}")
+            berikutnya == null -> toast("Pesanan sudah selesai")
+            else -> ubahStatus(p, berikutnya)
         }
     }
 

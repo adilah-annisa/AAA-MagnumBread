@@ -18,6 +18,8 @@ import com.example.aaa_magnumbread.databinding.ActivityPembayaranBinding
 import com.example.aaa_magnumbread.notifikasi.NotificationHelper
 import com.example.aaa_magnumbread.util.DateUtil
 import com.example.aaa_magnumbread.util.HargaUtil
+import com.example.aaa_magnumbread.util.QrDialog
+import com.example.aaa_magnumbread.util.QrUtil
 import kotlinx.coroutines.launch
 import java.util.Date
 
@@ -125,18 +127,34 @@ class PembayaranActivity : AppCompatActivity() {
     }
 
     private fun metodeTerpilih(): String = when (binding.rgMetode.checkedRadioButtonId) {
-        R.id.rbEwallet -> "E-Wallet"
+        R.id.rbEwallet -> "QRIS"
         R.id.rbCod -> "Bayar di Tempat"
         else -> "Transfer Bank"
     }
 
     private fun konfirmasi() {
-        AlertDialog.Builder(this)
-            .setTitle("Konfirmasi Pembayaran")
-            .setMessage("Bayar ${HargaUtil.rupiah(total)} dengan ${metodeTerpilih()}?")
-            .setNegativeButton("Batal", null)
-            .setPositiveButton("Bayar") { _, _ -> bayar() }
-            .show()
+        val p = pesanan ?: return
+        val metode = metodeTerpilih()
+
+        if (metode == "QRIS") {
+            // QRIS: tampilkan QR untuk di-scan e-wallet, lalu konfirmasi sudah bayar
+            QrDialog.show(
+                context = this,
+                judul = "Bayar dengan QRIS",
+                payload = QrUtil.payloadBayar(p.kode, total),
+                keterangan = "Scan QR ini dengan aplikasi e-wallet.\nTotal ${HargaUtil.rupiah(total)}",
+                teksPositif = "Sudah Bayar",
+                onPositif = { bayar() },
+                teksNegatif = "Batal"
+            )
+        } else {
+            AlertDialog.Builder(this)
+                .setTitle("Konfirmasi Pembayaran")
+                .setMessage("Bayar ${HargaUtil.rupiah(total)} dengan $metode?")
+                .setNegativeButton("Batal", null)
+                .setPositiveButton("Bayar") { _, _ -> bayar() }
+                .show()
+        }
     }
 
     // ===== UPDATE status + data pembayaran (PATCH) =====
