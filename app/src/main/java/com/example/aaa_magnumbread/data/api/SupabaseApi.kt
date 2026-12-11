@@ -15,6 +15,12 @@ interface SupabaseApi {
     @POST("users")
     suspend fun register(@Body body: UserRequest): Response<List<UserModel>>
 
+    @GET("users")
+    suspend fun getUserByUsername(
+        @Query("username") username: String,
+        @Query("select") select: String = "*"
+    ): List<UserModel>
+
     // ===== ALAMAT : CRUD =====
     @GET("alamat")                                            // READ
     suspend fun getAlamat(

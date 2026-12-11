@@ -12,7 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
-import com.example.aaa_magnumbread.MainActivity
+import com.example.aaa_magnumbread.BaseActivity
 import com.example.aaa_magnumbread.alamat.AlamatActivity
 import com.example.aaa_magnumbread.data.api.SupabaseClient
 import com.example.aaa_magnumbread.data.model.AlamatModel
@@ -202,7 +202,7 @@ class AturPesananActivity : AppCompatActivity() {
                             "Pesanan $layanan berhasil dibuat. Menunggu pembayaran."
                         )
                         toast("Pesanan berhasil dibuat")
-                        val main = Intent(this@AturPesananActivity, MainActivity::class.java)
+                        val main = Intent(this@AturPesananActivity, BaseActivity::class.java)
                             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                         if (baru != null) {
                             // Alur: Atur Pesanan -> Pembayaran (tombol back kembali ke Beranda)

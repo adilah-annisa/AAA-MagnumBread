@@ -202,6 +202,41 @@
                 android:textSize="15sp"
                 app:cornerRadius="16dp" />
 
+            <LinearLayout
+                android:id="@+id/llBantuanKurir"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnHubungi"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:text="@string/hubungi_kurir"
+                    android:textAllCaps="false"
+                    android:textSize="14sp"
+                    app:cornerRadius="16dp"
+                    app:icon="@android:drawable/stat_sys_phone_call" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnMaps"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:text="@string/lihat_di_maps"
+                    android:textAllCaps="false"
+                    android:textSize="14sp"
+                    app:cornerRadius="16dp"
+                    app:icon="@android:drawable/ic_menu_mapmode" />
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/tvCatatanDemo"
                 android:layout_width="match_parent"
@@ -212,6 +247,69 @@
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp"
                 android:visibility="gone" />
+
+            <!-- Section Rating & Ulasan -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cvRating"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:visibility="gone"
+                app:cardBackgroundColor="@android:color/white"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/border_gray"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/rating_ulasan_anda"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <RatingBar
+                        android:id="@+id/rbTampil"
+                        style="?android:attr/ratingBarStyleSmall"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:isIndicator="true"
+                        android:numStars="5"
+                        android:progressTint="@color/primary_blue"
+                        android:stepSize="1" />
+
+                    <TextView
+                        android:id="@+id/tvUlasanTampil"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Ulasan anda di sini..."
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBeriRating"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="16dp"
+                android:text="@string/beri_rating"
+                android:textAllCaps="false"
+                android:textColor="@color/primary_blue"
+                android:textSize="15sp"
+                android:visibility="gone"
+                app:cornerRadius="16dp"
+                app:strokeColor="@color/primary_blue" />
         </LinearLayout>
     </ScrollView>
 </androidx.constraintlayout.widget.ConstraintLayout>

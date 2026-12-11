@@ -55,6 +55,8 @@ data class PesananModel(
     @SerializedName("total_harga") val totalHarga: Long = 0,
     @SerializedName("metode_bayar") val metodeBayar: String? = null,
     @SerializedName("dibayar_pada") val dibayarPada: String? = null,
+    val rating: Int? = null,
+    val ulasan: String? = null,
     val alamat: AlamatRingkas?
 ) {
     // Kode tampilan: id 1 -> LE-001
@@ -72,5 +74,7 @@ data class PesananRequest(
     val jumlah: Int? = null,
     @SerializedName("total_harga") val totalHarga: Long? = null,
     @SerializedName("metode_bayar") val metodeBayar: String? = null,
-    @SerializedName("dibayar_pada") val dibayarPada: String? = null
+    @SerializedName("dibayar_pada") val dibayarPada: String? = null,
+    val rating: Int? = null,
+    val ulasan: String? = null
 )

@@ -2,9 +2,13 @@ package com.example.aaa_magnumbread.pesanan
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
+import android.widget.RatingBar
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -15,6 +19,7 @@ import com.example.aaa_magnumbread.data.api.SupabaseClient
 import com.example.aaa_magnumbread.data.model.PesananModel
 import com.example.aaa_magnumbread.data.model.PesananRequest
 import com.example.aaa_magnumbread.databinding.ActivityTrackingBinding
+import com.example.aaa_magnumbread.databinding.DialogRatingBinding
 import com.example.aaa_magnumbread.databinding.ItemTimelineBinding
 import com.example.aaa_magnumbread.notifikasi.NotificationHelper
 import com.example.aaa_magnumbread.util.DateUtil
@@ -24,6 +29,7 @@ import com.example.aaa_magnumbread.util.QrUtil
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.launch
+import java.net.URLEncoder
 
 /**
  * Tracking pesanan: timeline status dari data Supabase.
@@ -96,6 +102,105 @@ class TrackingActivity : AppCompatActivity() {
 
         buatTimeline(p.status)
         aturTombol(p)
+        aturRating(p)
+        aturBantuanKurir(p)
+    }
+
+    private fun aturBantuanKurir(p: PesananModel) {
+        val show = p.status != StatusPesanan.MENUNGGU
+        binding.llBantuanKurir.visibility = if (show) View.VISIBLE else View.GONE
+
+        if (show) {
+            binding.btnHubungi.setOnClickListener {
+                val nomor = "6281234567890"
+                val pesan = "Halo, saya ingin bertanya tentang pesanan ${p.kode}"
+                try {
+                    val url = "https://api.whatsapp.com/send?phone=$nomor&text=${URLEncoder.encode(pesan, "UTF-8")}"
+                    val intent = Intent(Intent.ACTION_VIEW).setData(Uri.parse(url))
+                    startActivity(intent)
+                } catch (e: Exception) {
+                    val dialIntent = Intent(Intent.ACTION_DIAL).setData(Uri.parse("tel:$nomor"))
+                    startActivity(dialIntent)
+                }
+            }
+
+            binding.btnMaps.setOnClickListener {
+                val alamat = p.alamat?.alamatLengkap
+                if (alamat.isNullOrBlank()) {
+                    toast("Alamat tidak ditemukan")
+                    return@setOnClickListener
+                }
+                val uri = "geo:0,0?q=${URLEncoder.encode(alamat, "UTF-8")}"
+                val mapIntent = Intent(Intent.ACTION_VIEW, Uri.parse(uri))
+                mapIntent.setPackage("com.google.android.apps.maps")
+                try {
+                    startActivity(mapIntent)
+                } catch (e: Exception) {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
+                }
+            }
+        }
+    }
+
+    private fun aturRating(p: PesananModel) {
+        val sudahRating = p.rating != null && p.rating > 0
+        val selesai = p.status == StatusPesanan.SELESAI
+
+        if (selesai) {
+            if (sudahRating) {
+                binding.cvRating.visibility = View.VISIBLE
+                binding.btnBeriRating.visibility = View.GONE
+                binding.rbTampil.rating = p.rating.toFloat()
+                binding.tvUlasanTampil.text = if (p.ulasan.isNullOrBlank()) "-" else p.ulasan
+            } else {
+                binding.cvRating.visibility = View.GONE
+                binding.btnBeriRating.visibility = View.VISIBLE
+                binding.btnBeriRating.setOnClickListener { showRatingDialog(p) }
+            }
+        } else {
+            binding.cvRating.visibility = View.GONE
+            binding.btnBeriRating.visibility = View.GONE
+        }
+    }
+
+    private fun showRatingDialog(p: PesananModel) {
+        val dialogBinding = DialogRatingBinding.inflate(LayoutInflater.from(this))
+        val dialog = AlertDialog.Builder(this)
+            .setView(dialogBinding.root)
+            .create()
+
+        dialogBinding.btnSimpan.setOnClickListener {
+            val rating = dialogBinding.ratingBar.rating.toInt()
+            val ulasan = dialogBinding.etUlasan.text.toString().trim()
+
+            if (rating == 0) {
+                toast("Berikan bintang rating terlebih dahulu")
+                return@setOnClickListener
+            }
+
+            dialog.dismiss()
+            simpanRating(p.id, rating, ulasan)
+        }
+
+        dialog.show()
+    }
+
+    private fun simpanRating(id: Long, rating: Int, ulasan: String) {
+        lifecycleScope.launch {
+            try {
+                val response = SupabaseClient.api.updatePesanan(
+                    "eq.$id", PesananRequest(rating = rating, ulasan = ulasan)
+                )
+                if (response.isSuccessful) {
+                    toast("Terima kasih atas ulasan Anda!")
+                    muat()
+                } else {
+                    toast("Gagal menyimpan rating")
+                }
+            } catch (e: Exception) {
+                toast("Kesalahan koneksi")
+            }
+        }
     }
 
     // ===== Timeline: 5 langkah, yang sudah tercapai berwarna biru =====
