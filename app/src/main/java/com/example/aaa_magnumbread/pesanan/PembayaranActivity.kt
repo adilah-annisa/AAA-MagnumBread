@@ -35,6 +35,8 @@ class PembayaranActivity : AppCompatActivity() {
     private var gratisOngkir = false
     private var jumlah = 1
     private var total = 0L
+    private var diskon = 0L
+    private var kodePromoAktif = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,6 +62,25 @@ class PembayaranActivity : AppCompatActivity() {
         binding.btnTambah.setOnClickListener {
             if (jumlah < 50) { jumlah++; hitung() }
         }
+        binding.cbPewangi.setOnCheckedChangeListener { _, _ -> hitung() }
+        binding.cbLipat.setOnCheckedChangeListener { _, _ -> hitung() }
+
+        binding.btnTerapkan.setOnClickListener {
+            val input = binding.etPromo.text.toString().trim().uppercase()
+            if (input == "LAUNDRY10" || input == "HEMAT5") {
+                kodePromoAktif = input
+                binding.tvErrorPromo.visibility = android.view.View.GONE
+                toast("Kode promo berhasil diterapkan")
+            } else if (input.isEmpty()) {
+                kodePromoAktif = ""
+                binding.tvErrorPromo.visibility = android.view.View.GONE
+            } else {
+                kodePromoAktif = ""
+                binding.tvErrorPromo.visibility = android.view.View.VISIBLE
+            }
+            hitung()
+        }
+
         binding.btnBayar.isEnabled = false
         binding.btnBayar.setOnClickListener { konfirmasi() }
 
@@ -111,11 +132,26 @@ class PembayaranActivity : AppCompatActivity() {
         val harga = HargaUtil.hargaSatuan(p.layanan)
         val subtotal = harga * jumlah
         val ongkir = if (gratisOngkir) 0L else HargaUtil.ONGKIR
-        total = subtotal + ongkir
+        
+        var tambahan = 0L
+        if (binding.cbPewangi.isChecked) tambahan += 2000
+        if (binding.cbLipat.isChecked) tambahan += 3000
+
+        // Hitung Diskon
+        diskon = 0L
+        if (kodePromoAktif == "LAUNDRY10") {
+            diskon = (subtotal * 0.1).toLong()
+        } else if (kodePromoAktif == "HEMAT5") {
+            diskon = 5000L
+        }
+
+        total = subtotal + ongkir + tambahan - diskon
+        if (total < 0) total = 0
 
         binding.tvJumlah.text = jumlah.toString()
         binding.tvHargaSatuan.text = "${HargaUtil.rupiah(harga)} / $satuan"
         binding.tvSubtotal.text = HargaUtil.rupiah(subtotal)
+        
         if (gratisOngkir) {
             binding.tvOngkir.text = "Gratis"
             binding.tvOngkir.setTextColor(Color.parseColor("#22C55E"))
@@ -123,6 +159,21 @@ class PembayaranActivity : AppCompatActivity() {
             binding.tvOngkir.text = HargaUtil.rupiah(ongkir)
             binding.tvOngkir.setTextColor(Color.parseColor("#102A43"))
         }
+
+        if (tambahan > 0) {
+            binding.llTambahan.visibility = android.view.View.VISIBLE
+            binding.tvTambahan.text = HargaUtil.rupiah(tambahan)
+        } else {
+            binding.llTambahan.visibility = android.view.View.GONE
+        }
+
+        if (diskon > 0) {
+            binding.llDiskon.visibility = android.view.View.VISIBLE
+            binding.tvDiskon.text = "-${HargaUtil.rupiah(diskon)}"
+        } else {
+            binding.llDiskon.visibility = android.view.View.GONE
+        }
+
         binding.tvTotal.text = HargaUtil.rupiah(total)
     }
 

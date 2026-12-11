@@ -11,7 +11,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import com.example.aaa_magnumbread.MainActivity
+import com.example.aaa_magnumbread.BaseActivity
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -60,7 +60,7 @@ object NotificationHelper {
         createChannel(context)
 
         // Ketuk notifikasi -> buka aplikasi
-        val intent = Intent(context, MainActivity::class.java).apply {
+        val intent = Intent(context, BaseActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val pendingIntent = PendingIntent.getActivity(

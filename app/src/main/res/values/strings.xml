@@ -41,4 +41,14 @@
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
 
+    <!-- Tracking & Rating -->
+    <string name="hubungi_kurir">Hubungi Kurir</string>
+    <string name="lihat_di_maps">Lihat di Maps</string>
+    <string name="rating_ulasan_anda">Rating &amp; Ulasan Anda</string>
+    <string name="beri_rating">Beri Rating</string>
+    <string name="dialog_rating_title">Beri Rating Pesanan</string>
+    <string name="dialog_rating_desc">Bagaimana pengalaman laundry Anda?</string>
+    <string name="hint_ulasan">Tulis ulasan (opsional)</string>
+    <string name="btn_kirim_ulasan">Kirim Ulasan</string>
+
 </resources>
