@@ -50,19 +50,22 @@ class ProfilFragment : Fragment() {
 
         binding.btnLogout.setOnClickListener {
             MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Konfirmasi")
-                .setMessage("Apakah Anda yakin ingin logout?")
-                .setPositiveButton("Ya") { dialog, _ ->
+                .setTitle("Konfirmasi Logout")
+                .setMessage("Apakah Anda yakin ingin keluar dari akun?")
+                .setPositiveButton("Logout") { dialog, _ ->
+                    // 1. Bersihkan Session
                     SessionManager.clear(requireContext())
                     dialog.dismiss()
 
-                    val intent = Intent(requireContext(), AuthActivity::class.java)
+                    // 2. Arahkan ke SplashActivity agar alur dimulai dari awal
+                    val intent = Intent(requireContext(), com.example.aaa_magnumbread.SplashActivity::class.java)
+                    // Flag ini memastikan user tidak bisa menekan tombol "Back" untuk kembali ke profil
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     startActivity(intent)
+                    requireActivity().finish()
                 }
                 .setNegativeButton("Batal") { dialog, _ ->
                     dialog.dismiss()
-                    Log.e("Info Dialog", "Anda memilih Batal!")
                 }
                 .show()
         }
