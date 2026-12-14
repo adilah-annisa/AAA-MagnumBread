@@ -68,16 +68,16 @@ class HomeFragment : Fragment() {
             startActivity(Intent(requireContext(), ChatActivity::class.java))
         }
         binding.btnMenuPesanan.setOnClickListener {
-            Toast.makeText(requireContext(), "Buka tab Pesanan", Toast.LENGTH_SHORT).show()
+            startActivity(com.example.aaa_magnumbread.riwayat.RiwayatActivity.intent(requireContext(), 0))
         }
         binding.btnMenuJadwal.setOnClickListener {
             Toast.makeText(requireContext(), "Menu Jadwal", Toast.LENGTH_SHORT).show()
         }
         binding.btnMenuTracking.setOnClickListener {
-            Toast.makeText(requireContext(), "Menu Tracking", Toast.LENGTH_SHORT).show()
+            startActivity(com.example.aaa_magnumbread.riwayat.RiwayatActivity.intent(requireContext(), 0))
         }
         binding.btnMenuBayar.setOnClickListener {
-            Toast.makeText(requireContext(), "Menu Pembayaran", Toast.LENGTH_SHORT).show()
+            startActivity(com.example.aaa_magnumbread.riwayat.RiwayatActivity.intent(requireContext(), 0))
         }
     }
     override fun onDestroyView() {
