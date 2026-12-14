@@ -17,15 +17,14 @@
         android:paddingRight="24dp"
         android:paddingBottom="40dp">
 
-        <TextView
+        <ImageButton
             android:id="@+id/btnBack"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_gravity="start"
-            android:padding="4dp"
-            android:text="←"
-            android:textColor="@color/primary_blue"
-            android:textSize="28sp" />
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="@color/primary_blue" />
 
         <TextView
             android:id="@+id/registerTitle"

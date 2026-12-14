@@ -1,13 +1,13 @@
 package com.example.aaa_magnumbread.data.api
 
+import com.example.aaa_magnumbread.BuildConfig
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 object SupabaseClient {
-
     private const val BASE_URL = "https://bxwoxlpeksyohtsgjwiw.supabase.co/rest/v1/"
-    private const val API_KEY = "sb_publishable_2wbafCAAWe8YatHQBgtAPA_s1962UFV"
+    private val API_KEY = BuildConfig.SUPABASE_API_KEY
 
     // Interceptor: menambahkan header apikey ke SETIAP request
     private val okHttp = OkHttpClient.Builder()

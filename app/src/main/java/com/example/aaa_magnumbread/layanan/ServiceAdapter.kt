@@ -22,9 +22,10 @@ class ServiceAdapter(
     override fun onBindViewHolder(holder: ServiceViewHolder, position: Int) {
         val item = list[position]
         with(holder.binding) {
-            tvServiceName.text = item.name
-            tvServicePrice.text = item.price
-            Glide.with(holder.itemView.context).load(item.imageUrl).into(imgService)
+            tvNamaLayanan.text = item.name
+            tvHarga.text = item.price
+            // Menggunakan tvIcon untuk emoji, atau ganti ke ImageView jika pakai Glide
+            tvIcon.text = "🧺"
             root.setOnClickListener { onItemClick(item) }
         }
     }

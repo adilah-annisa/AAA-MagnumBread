@@ -10,13 +10,18 @@ object SessionManager {
     private const val PREFS = "session_prefs"
     private const val KEY_ID = "user_id"
     private const val KEY_NAMA = "nama"
+    private const val KEY_IS_LOGGED_IN = "is_logged_in"
 
     fun saveUser(context: Context, id: Long, nama: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putLong(KEY_ID, id)
             .putString(KEY_NAMA, nama)
+            .putBoolean(KEY_IS_LOGGED_IN, true)
             .apply()
     }
+
+    fun isLoggedIn(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_IS_LOGGED_IN, false)
 
     // -1 artinya belum ada user (belum register)
     fun getUserId(context: Context): Long =

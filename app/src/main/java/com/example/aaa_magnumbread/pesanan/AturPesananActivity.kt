@@ -256,5 +256,11 @@ class AturPesananActivity : AppCompatActivity() {
                 putExtra(EXTRA_ALAMAT_ID, p.alamatId ?: -1L)
                 putExtra(EXTRA_CATATAN, p.catatan)
             }
+
+        // Dipakai tab Riwayat untuk Reorder layanan yang sama
+        fun intentPesanLagi(context: Context, layanan: String): Intent =
+            Intent(context, AturPesananActivity::class.java).apply {
+                putExtra(EXTRA_LAYANAN, layanan)
+            }
     }
 }

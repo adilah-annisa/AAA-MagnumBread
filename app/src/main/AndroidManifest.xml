@@ -101,6 +101,14 @@
             android:name=".pesanan.DetailPesananActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
+        <activity
+            android:name=".bantuan.BantuanActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".pengaturan.PengaturanActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
     </application>
 
 </manifest>

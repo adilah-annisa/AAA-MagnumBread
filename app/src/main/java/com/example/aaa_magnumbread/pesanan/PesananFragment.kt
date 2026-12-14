@@ -25,6 +25,7 @@ import com.example.aaa_magnumbread.notifikasi.NotificationHelper
 import com.example.aaa_magnumbread.util.SessionManager
 import com.google.android.material.snackbar.BaseTransientBottomBar
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -35,10 +36,14 @@ class PesananFragment : Fragment() {
     private val binding get() = _binding!!
 
     // Data lokal hasil READ dari Supabase
-    private val daftarPesanan = mutableListOf<PesananModel>()
+    private val daftarPesananAll = mutableListOf<PesananModel>()
 
     // Ketuk kartu -> pilihan aksi tergantung status pesanan
-    private val adapter = PesananAdapter { pesanan -> tampilkanAksi(pesanan) }
+    private val adapter = PesananAdapter(
+        onClick = { pesanan -> tampilkanAksi(pesanan) },
+        onRatingClick = { pesanan -> bukaRating(pesanan) },
+        onReorderClick = { pesanan -> pesanLagi(pesanan) }
+    )
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -57,6 +62,14 @@ class PesananFragment : Fragment() {
         binding.btnPesanBaru.setOnClickListener {
             startActivity(Intent(requireContext(), ChooseCatalogActivity::class.java))
         }
+
+        binding.tabLayoutPesanan.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab?) {
+                tampilkanDaftarBerdasarkanTab()
+            }
+            override fun onTabUnselected(tab: TabLayout.Tab?) {}
+            override fun onTabReselected(tab: TabLayout.Tab?) {}
+        })
 
         setupSwipeToDelete()
     }
@@ -86,6 +99,16 @@ class PesananFragment : Fragment() {
         }
     }
 
+    private fun bukaRating(p: PesananModel) {
+        // Langsung ke TrackingActivity yang sudah punya logic RatingDialog
+        startActivity(TrackingActivity.intent(requireContext(), p.id))
+    }
+
+    private fun pesanLagi(p: PesananModel) {
+        // Navigasi ke AturPesananActivity dengan data layanan yang sama
+        startActivity(AturPesananActivity.intentPesanLagi(requireContext(), p.layanan))
+    }
+
     // ===== READ =====
     private fun muatPesanan() {
         val userId = SessionManager.getUserId(requireContext())
@@ -98,9 +121,9 @@ class PesananFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val data = SupabaseClient.api.getPesanan("eq.$userId")
-                daftarPesanan.clear()
-                daftarPesanan.addAll(data)
-                tampilkanDaftar()
+                daftarPesananAll.clear()
+                daftarPesananAll.addAll(data)
+                tampilkanDaftarBerdasarkanTab()
             } catch (e: Exception) {
                 Toast.makeText(
                     requireContext(), "Gagal memuat pesanan. Periksa koneksi internet.",
@@ -110,15 +133,25 @@ class PesananFragment : Fragment() {
         }
     }
 
-    private fun tampilkanDaftar() {
-        adapter.submitList(daftarPesanan.toList())
-        binding.tvKosong.text = "Belum ada pesanan.\nKetuk \"+ Pesan\" untuk membuat pesanan."
-        binding.tvKosong.visibility = if (daftarPesanan.isEmpty()) View.VISIBLE else View.GONE
+    private fun tampilkanDaftarBerdasarkanTab() {
+        val isAktifTab = binding.tabLayoutPesanan.selectedTabPosition == 0
+        val filtered = if (isAktifTab) {
+            daftarPesananAll.filter { it.status != StatusPesanan.SELESAI && it.status != "Dibatalkan" }
+        } else {
+            daftarPesananAll.filter { it.status == StatusPesanan.SELESAI || it.status == "Dibatalkan" }
+        }
+
+        adapter.submitList(filtered)
+
+        if (filtered.isEmpty()) {
+            binding.tvKosong.text = if (isAktifTab) "Tidak ada pesanan aktif" else "Belum ada riwayat pesanan"
+            binding.tvKosong.visibility = View.VISIBLE
+        } else {
+            binding.tvKosong.visibility = View.GONE
+        }
     }
 
     // ===== DELETE: geser ke kiri + URUNGKAN =====
-    // Item langsung hilang dari layar. Penghapusan di Supabase baru dijalankan
-    // setelah Snackbar tertutup TANPA ditekan URUNGKAN.
     private fun setupSwipeToDelete() {
         val density = resources.displayMetrics.density
         val bgPaint = Paint().apply { color = Color.parseColor("#EF4444") }
@@ -147,18 +180,19 @@ class PesananFragment : Fragment() {
             }
 
             override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
-                val posisi = viewHolder.bindingAdapterPosition
-                if (posisi == RecyclerView.NO_POSITION) return
+                val posisiDiAdapter = viewHolder.bindingAdapterPosition
+                if (posisiDiAdapter == RecyclerView.NO_POSITION) return
 
-                val dihapus = daftarPesanan.removeAt(posisi)
-                tampilkanDaftar()
+                val dihapus = adapter.currentList[posisiDiAdapter]
+                daftarPesananAll.remove(dihapus)
+                tampilkanDaftarBerdasarkanTab()
 
                 val appContext = requireContext().applicationContext
 
                 Snackbar.make(binding.root, "Pesanan ${dihapus.kode} dibatalkan", Snackbar.LENGTH_LONG)
                     .setAction("URUNGKAN") {
-                        daftarPesanan.add(posisi.coerceAtMost(daftarPesanan.size), dihapus)
-                        tampilkanDaftar()
+                        daftarPesananAll.add(dihapus)
+                        tampilkanDaftarBerdasarkanTab()
                     }
                     .setActionTextColor(Color.parseColor("#27C2F3"))
                     .addCallback(object : BaseTransientBottomBar.BaseCallback<Snackbar>() {
@@ -206,7 +240,6 @@ class PesananFragment : Fragment() {
         ItemTouchHelper(callback).attachToRecyclerView(binding.rvPesanan)
     }
 
-    // Jalan di scope sendiri supaya tetap selesai walau fragment sudah ditutup
     private fun hapusDiServer(pesanan: PesananModel, appContext: android.content.Context) {
         CoroutineScope(Dispatchers.IO).launch {
             try {

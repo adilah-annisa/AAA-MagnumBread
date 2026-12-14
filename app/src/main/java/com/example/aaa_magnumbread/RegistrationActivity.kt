@@ -104,14 +104,12 @@ class RegistrationActivity : AppCompatActivity() {
 
                 if (response.isSuccessful) {
                     val user = response.body()?.firstOrNull()
-                    if (user != null) {
-                        SessionManager.saveUser(this@RegistrationActivity, user.id, user.nama)
-                    }
                     Toast.makeText(this@RegistrationActivity, "Registrasi berhasil", Toast.LENGTH_SHORT).show()
 
-                    // Pindah ke halaman berikutnya. Ganti dengan tujuan yang kamu pakai sebelumnya.
+                    // Pindah ke halaman Verifikasi. Sesi akan disimpan SETELAH OTP berhasil.
                     val intent = Intent(this@RegistrationActivity, VerifikasiActivity::class.java).apply {
-                        putExtra("nama", nama)
+                        putExtra("user_id", user?.id ?: -1L)
+                        putExtra("nama", user?.nama ?: nama)
                         putExtra("phone", noHp)
                         putExtra("username", username)
                         putExtra("password", password)

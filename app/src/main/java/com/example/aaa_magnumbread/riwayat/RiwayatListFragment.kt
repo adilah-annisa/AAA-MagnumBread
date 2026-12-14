@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.aaa_magnumbread.data.api.SupabaseClient
 import com.example.aaa_magnumbread.data.model.PesananModel
 import com.example.aaa_magnumbread.databinding.FragmentRiwayatListBinding
+import com.example.aaa_magnumbread.pesanan.AturPesananActivity
 import com.example.aaa_magnumbread.pesanan.DetailPesananActivity
 import com.example.aaa_magnumbread.pesanan.PembayaranActivity
 import com.example.aaa_magnumbread.pesanan.PesananAdapter
@@ -47,9 +48,15 @@ class RiwayatListFragment : Fragment() {
     }
 
     private fun setupRecyclerView() {
-        adapter = PesananAdapter { pesanan ->
-            handlePesananClick(pesanan)
-        }
+        adapter = PesananAdapter(
+            onClick = { pesanan -> handlePesananClick(pesanan) },
+            onRatingClick = { pesanan ->
+                startActivity(TrackingActivity.intent(requireContext(), pesanan.id))
+            },
+            onReorderClick = { pesanan ->
+                startActivity(AturPesananActivity.intentPesanLagi(requireContext(), pesanan.layanan))
+            }
+        )
         binding.rvPesanan.layoutManager = LinearLayoutManager(requireContext())
         binding.rvPesanan.adapter = adapter
     }
@@ -65,9 +72,11 @@ class RiwayatListFragment : Fragment() {
             try {
                 val allPesanan = SupabaseClient.api.getPesanan("eq.$userId")
                 val filtered = if (isSelesaiMode) {
-                    allPesanan.filter { it.status == StatusPesanan.SELESAI }
+                    // Riwayat: Selesai atau Dibatalkan
+                    allPesanan.filter { it.status == StatusPesanan.SELESAI || it.status == "Dibatalkan" }
                 } else {
-                    allPesanan.filter { it.status != StatusPesanan.SELESAI }
+                    // Aktif: Bukan Selesai DAN Bukan Dibatalkan
+                    allPesanan.filter { it.status != StatusPesanan.SELESAI && it.status != "Dibatalkan" }
                 }
 
                 adapter.submitList(filtered)

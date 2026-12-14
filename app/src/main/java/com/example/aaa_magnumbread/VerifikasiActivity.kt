@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.aaa_magnumbread.databinding.ActivityVerifikasiBinding
+import com.example.aaa_magnumbread.util.SessionManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class VerifikasiActivity : AppCompatActivity() {
@@ -17,6 +18,7 @@ class VerifikasiActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         // Data dari halaman Registrasi
+        val userId = intent.getLongExtra("user_id", -1L)
         val nama = intent.getStringExtra("nama").orEmpty()
         val phone = intent.getStringExtra("phone").orEmpty()
         val username = intent.getStringExtra("username").orEmpty()
@@ -37,18 +39,12 @@ class VerifikasiActivity : AppCompatActivity() {
                 otp != phone ->
                     showErrorDialog("Kode OTP salah. Silakan coba lagi.")
 
-                // OTP benar -> simpan data registrasi ke SharedPreferences
+                // OTP benar -> simpan sesi dan arahkan ke BaseActivity
                 else -> {
-                    val editor = getSharedPreferences("user_pref", MODE_PRIVATE).edit()
-                    editor.putString("nama", nama)
-                    editor.putString("phone", phone)
-                    editor.putString("username", username)
-                    editor.putString("password", password)
-                    editor.apply()
+                    SessionManager.saveUser(this, userId, nama)
+                    Toast.makeText(this, "Verifikasi Berhasil", Toast.LENGTH_SHORT).show()
 
-                    Toast.makeText(this, "Registrasi berhasil, silakan login", Toast.LENGTH_SHORT).show()
-
-                    val i = Intent(this, AuthActivity::class.java)
+                    val i = Intent(this, BaseActivity::class.java)
                     i.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     startActivity(i)
                     finish()

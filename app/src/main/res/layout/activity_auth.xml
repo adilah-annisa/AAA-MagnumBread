@@ -31,8 +31,8 @@
             android:layout_marginTop="32dp"
             android:fontFamily="@font/poppins_bold"
             android:text="@string/welcome_title"
-            android:textColor="@color/navy"
-            android:textSize="25sp" />
+            android:textColor="@color/text_primary"
+            android:textSize="26sp" />
 
         <TextView
             android:id="@+id/welcomeDesc"
@@ -40,20 +40,21 @@
             android:layout_height="wrap_content"
             android:fontFamily="@font/poppins_regular"
             android:text="@string/welcome_desc"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp" />
+            android:textColor="@color/text_secondary"
+            android:textSize="15sp"
+            android:textAlignment="center" />
 
         <EditText
             android:id="@+id/etEmail"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="28dp"
+            android:layout_height="54dp"
+            android:layout_marginTop="32dp"
             android:background="@drawable/bg_inputt"
             android:fontFamily="@font/poppins_regular"
-            android:hint="Username"
-            android:inputType="text"
-            android:paddingLeft="16dp"
-            android:paddingRight="16dp"
+            android:hint="Email atau Username"
+            android:inputType="textEmailAddress"
+            android:paddingLeft="20dp"
+            android:paddingRight="20dp"
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_secondary"
             android:textSize="14sp" />
@@ -61,14 +62,14 @@
         <EditText
             android:id="@+id/etPassword"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="54dp"
             android:layout_marginTop="16dp"
             android:background="@drawable/bg_inputt"
             android:fontFamily="@font/poppins_regular"
             android:hint="Password"
             android:inputType="textPassword"
-            android:paddingLeft="16dp"
-            android:paddingRight="16dp"
+            android:paddingLeft="20dp"
+            android:paddingRight="20dp"
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_secondary"
             android:textSize="14sp" />
@@ -79,38 +80,40 @@
             android:layout_height="wrap_content"
             android:layout_gravity="end"
             android:layout_marginTop="12dp"
-            android:padding="4dp"
+            android:padding="8dp"
             android:fontFamily="@font/poppins_semibold"
             android:text="@string/lupa_password"
-            android:textColor="@color/primary_blue"
-            android:textSize="12sp" />
+            android:textColor="@color/colorPrimary"
+            android:textSize="13sp" />
 
         <Button
             android:id="@+id/btnLogin"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="54dp"
             android:layout_marginTop="24dp"
             android:background="@drawable/bg_button_primary"
             android:fontFamily="@font/poppins_semibold"
             android:text="@string/btn_login"
             android:textAllCaps="false"
-            android:textColor="@color/primary_blue"
-            android:textSize="15sp" />
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            app:backgroundTint="@null" />
 
         <TextView
             android:id="@+id/txtAtau"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:fontFamily="@font/poppins_regular"
+            android:layout_marginTop="20dp"
+            android:fontFamily="@font/poppins_medium"
             android:text="@string/atau"
-            android:textColor="@color/text_secondary" />
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
 
         <LinearLayout
             android:id="@+id/btnGoogle"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="16dp"
+            android:layout_height="54dp"
+            android:layout_marginTop="20dp"
             android:background="@drawable/bg_button_outline"
             android:clickable="true"
             android:focusable="true"
@@ -119,10 +122,9 @@
 
             <ImageView
                 android:id="@+id/iconGoogle"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
                 android:contentDescription="Icon Google"
-                android:scaleType="fitCenter"
                 app:srcCompat="@drawable/icon_google" />
 
             <TextView
@@ -140,11 +142,11 @@
             android:id="@+id/noAccount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:padding="4dp"
+            android:layout_marginTop="24dp"
+            android:padding="8dp"
             android:fontFamily="@font/poppins_regular"
-            android:text="@string/belum_punya_akun"
+            android:text="Belum punya akun? Daftar Sekarang"
             android:textColor="@color/text_primary"
-            android:textSize="13sp" />
+            android:textSize="14sp" />
     </LinearLayout>
 </ScrollView>

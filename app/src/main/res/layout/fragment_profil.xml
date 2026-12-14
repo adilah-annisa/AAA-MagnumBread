@@ -94,6 +94,34 @@
                 android:textColor="#FFFFFF"
                 android:textSize="16sp" />
 
+            <android.widget.Button
+                android:id="@+id/btnBantuan"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/bg_button_catalog"
+                android:fontFamily="@font/poppins_semibold"
+                android:text="Bantuan"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp" />
+
+            <android.widget.Button
+                android:id="@+id/btnPengaturan"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/bg_button_catalog"
+                android:fontFamily="@font/poppins_semibold"
+                android:text="Pengaturan"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp" />
+
             <!-- JUDUL BAGIAN -->
             <TextView
                 android:layout_width="wrap_content"

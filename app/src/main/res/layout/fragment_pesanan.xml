@@ -8,61 +8,70 @@
     android:background="#F8FBFE"
     tools:context=".pesanan.PesananFragment">
 
-    <android.widget.Button
-        android:id="@+id/btnPesanBaru"
-        android:layout_width="wrap_content"
-        android:layout_height="44dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginEnd="16dp"
-        android:background="@drawable/bg_button_catalog"
-        android:fontFamily="@font/poppins_semibold"
-        android:paddingStart="18dp"
-        android:paddingEnd="18dp"
-        android:text="+ Pesan"
-        android:textAllCaps="false"
-        android:textColor="#FFFFFF"
-        android:textSize="14sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
     <TextView
         android:id="@+id/tvJudulPesanan"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="20dp"
+        android:layout_marginTop="20dp"
         android:fontFamily="@font/poppins_semibold"
-        android:text="Pesanan Aktif"
+        android:text="Pesanan"
         android:textColor="#102A43"
-        android:textSize="18sp"
-        app:layout_constraintBottom_toBottomOf="@id/btnPesanBaru"
+        android:textSize="22sp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/btnPesanBaru" />
+        app:layout_constraintTop_toTopOf="parent" />
 
-    <TextView
-        android:id="@+id/tvPetunjuk"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="4dp"
+    <android.widget.Button
+        android:id="@+id/btnPesanBaru"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
         android:layout_marginEnd="20dp"
-        android:text="Ketuk untuk mengubah, geser ke kiri untuk membatalkan"
-        android:textColor="#6B7C93"
+        android:background="@drawable/bg_button_catalog"
+        android:fontFamily="@font/poppins_semibold"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text="+ Pesan Baru"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF"
         android:textSize="13sp"
+        app:layout_constraintBottom_toBottomOf="@id/tvJudulPesanan"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btnPesanBaru" />
+        app:layout_constraintTop_toTopOf="@id/tvJudulPesanan" />
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabLayoutPesanan"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@android:color/transparent"
+        app:layout_constraintTop_toBottomOf="@id/tvJudulPesanan"
+        app:tabIndicatorColor="#1677E8"
+        app:tabIndicatorHeight="3dp"
+        app:tabSelectedTextColor="#1677E8"
+        app:tabTextColor="#6B7C93"
+        app:tabRippleColor="@null">
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Pesanan Aktif" />
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Riwayat" />
+    </com.google.android.material.tabs.TabLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvPesanan"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
         android:clipToPadding="false"
-        android:paddingBottom="16dp"
+        android:padding="16dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvPetunjuk"
+        app:layout_constraintTop_toBottomOf="@id/tabLayoutPesanan"
         tools:listitem="@layout/item_pesanan" />
 
     <TextView
@@ -77,6 +86,6 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/tabLayoutPesanan" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

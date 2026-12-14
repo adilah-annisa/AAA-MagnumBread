@@ -11,7 +11,10 @@ import androidx.fragment.app.Fragment
 import com.example.aaa_magnumbread.AuthActivity
 import com.example.aaa_magnumbread.databinding.FragmentProfilBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.example.aaa_magnumbread.util.SessionManager
 import com.example.aaa_magnumbread.alamat.AlamatActivity
+import com.example.aaa_magnumbread.bantuan.BantuanActivity
+import com.example.aaa_magnumbread.pengaturan.PengaturanActivity
 
 class ProfilFragment : Fragment() {
     private var _binding: FragmentProfilBinding? =
@@ -37,27 +40,31 @@ class ProfilFragment : Fragment() {
             startActivity(Intent(requireContext(), AlamatActivity::class.java))
         }
 
+        binding.btnBantuan.setOnClickListener {
+            startActivity(Intent(requireContext(), BantuanActivity::class.java))
+        }
+
+        binding.btnPengaturan.setOnClickListener {
+            startActivity(Intent(requireContext(), PengaturanActivity::class.java))
+        }
+
         binding.btnLogout.setOnClickListener {
-                    MaterialAlertDialogBuilder(requireContext())
-                    .setTitle("Konfirmasi")
-                    .setMessage("Apakah Anda yakin ingin logout?")
-                    .setPositiveButton("Ya") { dialog, _ ->
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Konfirmasi")
+                .setMessage("Apakah Anda yakin ingin logout?")
+                .setPositiveButton("Ya") { dialog, _ ->
+                    SessionManager.clear(requireContext())
+                    dialog.dismiss()
 
-                        val editor = sharedPref.edit()
-                        editor.clear()
-                        editor.apply()
-                        dialog.dismiss()
-
-                        val intent = Intent(requireContext(),
-                            AuthActivity::class.java)
-                        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                                startActivity(intent)
-                    }
-                    .setNegativeButton("Batal") { dialog, _ ->
-                        dialog.dismiss()
-                        Log.e("Info Dialog", "Anda memilih Batal!")
-                    }
-                    .show()
+                    val intent = Intent(requireContext(), AuthActivity::class.java)
+                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    startActivity(intent)
+                }
+                .setNegativeButton("Batal") { dialog, _ ->
+                    dialog.dismiss()
+                    Log.e("Info Dialog", "Anda memilih Batal!")
+                }
+                .show()
         }
     }
     override fun onDestroyView() {
